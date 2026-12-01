@@ -1,5 +1,10 @@
 package core
 
+import (
+	"bytes"
+	"fmt"
+)
+
 const (
 	Price_scale           = 10_000
 	PriceFractionDecimals = 4 // we can tune this if we need to deal with higher percision stocks
@@ -26,6 +31,14 @@ const (
 	FOK                         // Fill-Or-Kill  buy/sell at this price or reject the whole order
 )
 
+const (
+	NEW OrderStatus = iota
+	ACCEPTED
+	CANCELLED
+	FILLED
+	PARTIALLY_FILLED
+)
+
 type (
 	Price          int64
 	SharesQty      uint32 // we cannot buy negative number of shares !
@@ -45,4 +58,29 @@ type (
 	OrderSide        uint8
 	OrderType        uint8
 	OrderTimeInForce uint8
+	OrderStatus      uint8
+	Symbol           [8]byte
 )
+
+func StockShareStrToSymbol(name string) (Symbol, error) {
+	symbol := Symbol{}
+
+	if len(name) == 0 || len(name) > len(symbol) {
+		return symbol, fmt.Errorf("empty_stock_share_name")
+	}
+
+	for i := range len(name) {
+		symbol[i] = name[i]
+	}
+
+	return symbol, nil
+}
+
+func SymbolToStockShareStr(symbol Symbol) string {
+	n := bytes.IndexByte(symbol[:], 0)
+	// if n = -1 it means no zeros and the symbol is all filled = [A A P L X A D L] so we copy all of the symbol inside the string
+	if n == -1 {
+		n = len(symbol)
+	}
+	return string(symbol[:n])
+}
