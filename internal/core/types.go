@@ -10,6 +10,22 @@ const (
 	OrderSideSell
 )
 
+const (
+	LimitOrder     OrderType = iota // buy/sell on this price or better
+	MarketOrder                     // buy/sell now (must fill)
+	StopLossOrder                   // when a price hits x, send a market order to stop the loss
+	StopLimitOrder                  // when a price hits x, send a limit order at y (might not fill)
+	IcebergOrder                    // when a trader want to sell large number of shares but to avoid moving the market we show fraction by fraction of what he asked, for ex, he wants to sell 10000, we offer 100 at a time
+	PostOnlyOrder
+)
+
+const (
+	GTC OrderTimeInForce = iota // rests until filled or canceled
+	Day                         // rests until market close
+	IOC                         // Immediate-Or-Cancel buy/sell at this price and cancel the rest
+	FOK                         // Fill-Or-Kill  buy/sell at this price or reject the whole order
+)
+
 type (
 	Price          int64
 	SharesQty      uint32 // we cannot buy negative number of shares !
@@ -26,5 +42,7 @@ type (
 	OrderMatchId uint64
 	// 1 byte is enough for two values. Inside a struct, the compiler may add
 	// padding after it to align the next field, so group small fields together.
-	OrderSide uint8
+	OrderSide        uint8
+	OrderType        uint8
+	OrderTimeInForce uint8
 )
