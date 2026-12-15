@@ -51,7 +51,7 @@ type (
 	*/
 	Timestamp     uint64
 	ParticipantId uint32
-	// an order can create many matches, for example 3 seller puts 3 selling orders 100, 100, and 50 , and one buyer want to buy with number of shares = their totals which is 250, so we have 3 OrderMatchId records.
+	// an order can create many matches, for example 3 sellers puts 3 selling orders 100, 100, and 50 , and one buyer want to buy with number of shares = their totals which is 250, so we have 3 OrderMatchId records.
 	OrderMatchId uint64
 	// 1 byte is enough for two values. Inside a struct, the compiler may add
 	// padding after it to align the next field, so group small fields together.
@@ -62,21 +62,23 @@ type (
 	Symbol           [8]byte
 )
 
+// "AAPL" → [A A P L 0 0 0 0]
 func StockShareStrToSymbol(name string) (Symbol, error) {
 	symbol := Symbol{}
 
 	if len(name) == 0 || len(name) > len(symbol) {
-		return symbol, fmt.Errorf("empty_stock_share_name")
+		return symbol, fmt.Errorf("invalid symbol %q: must be 1-8 chars", name)
 	}
 
-	for i := range len(name) {
-		symbol[i] = name[i]
-	}
+	copy(symbol[:], name)
 
 	return symbol, nil
 }
 
+// "AAPL\x00\x00\x00\x00" → "AAPL"
+// so we have to remove the padding
 func SymbolToStockShareStr(symbol Symbol) string {
+	// find the first zero (the first padding byte, which means the byte after the real name of the stock ends)
 	n := bytes.IndexByte(symbol[:], 0)
 	// if n = -1 it means no zeros and the symbol is all filled = [A A P L X A D L] so we copy all of the symbol inside the string
 	if n == -1 {
